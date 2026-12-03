@@ -1597,7 +1597,7 @@ def card_values(i):
     elif gm.iloc[i] == 0:
         v3 = f"Same median as {PHRASES.index[i + 1]}"
     else:
-        v3 = f"{gm.iloc[i]:.0f} points below {PHRASES.index[i + 1]}"
+        v3 = f"{PHRASES.index[i + 1]} is {gm.iloc[i]:.0f} points lower"
     return v1, v2, v3
 n_flat = int((p25 == p75).sum())
 assert sum(card_values(i)[0].startswith("Everyone") for i in range(N_TERMS)) == n_flat, f"expected {n_flat} flat ranges; observed {sum(card_values(i)[0].startswith('Everyone') for i in range(N_TERMS))}"
@@ -1802,7 +1802,7 @@ assert canvas["y_px"].between(0, H_PX).all(), f"y runs {canvas['y_px'].min():.1f
 
 
 # 6  row budget
-ROW_BUDGET = 190_000   # 184,591 rows, 0.94 s median click (n=20), Tableau Public, 2026-12-02
+ROW_BUDGET = 190_000   # 185,493 rows, 0.94 s median click (n=20) measured at 184,591 rows, Tableau Public, 2026-12-02
 assert len(canvas) < ROW_BUDGET, f"{len(canvas)} rows; the budget is {ROW_BUDGET:,}"
 
 # 7  no degenerate shapes: your existing `sizes` check

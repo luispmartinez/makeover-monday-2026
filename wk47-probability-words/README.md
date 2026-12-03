@@ -9,7 +9,7 @@
 5,174 people judged 19 phrases. Head-to-head view: Will Happen ranks first and
 Almost No Chance last. The biggest gap between neighbors is Could Happen
 (strength -0.76) to Unlikely (strength -2.76), a difference of 2.0 on the Bradley-Terry
-log-strength scale. Could Happen is expected to beat Unlikely about 88% of the time.
+log-strength scale. Could Happen judged more likely than Unlikely about 88% of the time.
 What-people-say view (0-100%): Realistic Possibility has the widest spread. Its
 median is 60%, and the middle half of answers fall between 40% and 75%, a
 35-point spread.
@@ -27,9 +27,9 @@ raw CSVs → explore_probability.py → phrases.csv → build_probability_canvas
 | Metric | Value |
 |---|---|
 | Canvas | 1000 x 1520 |
-| CSV rows | 184,591 |
+| CSV rows | 185,493 |
 | Colors | 132 |
-| Median click | 0.94 s (n=20) |
+| Median click | 0.94 s (n=20, measured at 184,591 rows) |
 ## What I learned
 Tableau handles 185k rows at about 1 s per click.
 Prefer creating custom cards in Python versus custom tooltips in Tableau. Python is more flexible and aesthetically pleasing.
