@@ -11,7 +11,7 @@ $73.8 million worth of turkeys trot from Minnesota to Mexico.
 Minnesota's $104M in turkey exports, by destination. Ribbon thickness = dollars.
 
 ## How it's built
-1. `build_turkey_canvas.py` writes `turkey_canvas.csv`, one row  per polygons vertex and Tableau draws its geometry.
+1. `build_turkey_canvas.py` writes `turkey_canvas.csv`, one row per polygon vertex and Tableau draws its geometry.
 2. Tableau: needs one calculation: GEOM = MAKEPOINT(lat,lon). The mark type is Polygon, with Point Order on Path, Poly Id on Detail, and Color on Color. Color is sorted by Z, aggregated to MIN.  
 3. The color map: 33 hex codes are pasted in the .twb to map the color palette to its corresponding hex.
 
@@ -25,8 +25,8 @@ Minnesota's $104M in turkey exports, by destination. Ribbon thickness = dollars.
 | First load | about 1.9 s on Tableau Public |
 
 ## What I learned
-- The headline is two glyph_rows calls, and only the first part, "$73.8 million", ises the accent color. 
-- Spanish needs é, í and á. assert_glyphs checks the font has them before anything is drawn..
+- The headline is two glyph_rows calls, and only the first part, "$73.8 million", uses the accent color. 
+- Spanish needs é, í and á. assert_glyphs checks the font has them before anything is drawn.
 - All custom type is made in Python because Tableau handles fonts unreliably.
 
 ## Files
