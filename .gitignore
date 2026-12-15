@@ -44,3 +44,8 @@ wk47-probability-words/guides_absolute.png
 wk47-probability-words/work/
 wk47-probability-words/START_wk47.md
 wk47-probability-words/Probability.twb
+
+*.bak
+*.twb
+*.twbx
+*.hyper
