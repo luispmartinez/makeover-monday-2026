@@ -4,6 +4,7 @@ Weekly Tableau Public dashboards built with a Python pipeline: Python decides, T
 
 | Week | Topic | Dashboard |
 |------|-------|-----------|
+| 49 | [Airline Cancellations](https://github.com/luispmartinez/makeover-monday-2026/tree/main/wk49-airline-delays) | [link](https://public.tableau.com/app/profile/luis.pablo6724/viz/AirlinesCancelled_17972686264260/AirlinesCanceled) |
 | 48 | [Himalayan Climbing Expeditions](https://github.com/luispmartinez/makeover-monday-2026/tree/main/wk48-himalayan) | [link](https://public.tableau.com/app/profile/luis.pablo6724/viz/Himalayan_17969602079290/Himalayan) |
 | 47 | [Probability Words](https://github.com/luispmartinez/makeover-monday-2026/tree/main/wk47-probability-words) | [link](https://public.tableau.com/app/profile/luis.pablo6724/viz/ProbabilityWords/Probability) |
 | 46 | [Minnesota Turkeys](https://github.com/luispmartinez/makeover-monday-2026/tree/main/wk46-turkey) | [link](https://public.tableau.com/app/profile/luis.pablo6724/viz/MinnesotaTurkey/MinnesotaTurkeys) |
