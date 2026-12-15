@@ -1,11 +1,11 @@
 # Week 49: Airlines Cancellation US Grounded
 **Live dashboard:** [Airline_Cancellations](https://public.tableau.com/app/profile/luis.pablo6724/viz/AirlinesCancelled_17972686264260/AirlinesCanceled)
 
-**Makeover Monday week 49** · data: Flightaware (https://www.flightaware.com/miserymap/), via Makeover Monday 2026-11-07
+**Makeover Monday week 49** · data: Flightaware (https://www.flightaware.com/miserymap/), via Makeover Monday 2026-12-07
 ![Screenshot of the poster](screenshots/AirlinesCanceledTower.png)
 ![Screenshot of an open day card](screenshots/AirlinesCanceledCard.png)
 ## The idea
-Friday, November 13, 2026, 9,938 cancelled flights worldwide. 93% of cancelled flights were US based.
+Friday, November 13, 2026, 9,938 cancelled flights worldwide. 93% of cancelled flights touched the US.
 11 times higher than November 11, 2026.
 By Saturday, November 14, 2026, 2,860 flights remained cancelled.
 Click a date to see the top five cancelled origin and destination airports card.
@@ -27,7 +27,7 @@ raw CSVs → clean_airlines.py → explore_airlines.py → build_airlines_canvas
 | Colors | 69 |
 | Click | about 0.96 s (5 clicks, desktop, measured at 55,531 rows) |
 ## What I learned
-- The build was fast. About 20 minutes of Tableau work. The setup: one canvas CSV with Show and Click columns, a palette merged ahead of time, and a script that fixes the colour map.
+- The build was fast. About 30 minutes of Tableau work. The setup: one canvas CSV with Show and Click columns, a palette merged ahead of time, and a script that fixes the colour map.
 - Colour assignment. Plan for the reshuffle: merge the palette first, sort Color by Z, then run the fix.
 
 ## Files
