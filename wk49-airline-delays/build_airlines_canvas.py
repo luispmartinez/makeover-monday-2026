@@ -137,6 +137,20 @@ assert (min(r["x_px"] for r in rows), max(r["x_px"] for r in rows)) == (90, 110)
 # targets: y = 50 +/- 10 * sin(72 degrees) = 50 +/- 9.5106, so (40.4894, 59.5106)
 assert (round(min(r["y_px"] for r in rows), 4), round(max(r["y_px"] for r in rows), 4)) == (40.4894, 59.5106), f"disc y runs {round(min(r["y_px"] for r in rows), 4)} to {round(max(r["y_px"] for r in rows), 4)}"
 rows.clear()
+
+def ellipse(key, cx, cy, rx, ry_up, ry_down, layer, n=72, **cols):
+    """Ellipse with different heights above and below its centre, clamped to the canvas."""
+    xs, ys = [], []
+    for k in range(n):
+        a = 2 * math.pi * k / n
+        s = math.sin(a)
+        xs.append(min(max(cx + rx * math.cos(a), 0), W))
+        ys.append(min(max(cy + (ry_down if s > 0 else ry_up) * s, 0), H_PX))
+    line(key, xs, ys, layer, **cols)
+ellipse("t", 100, 100, 50, 20, 30, "ground")
+rows.clear()
+    
+
 def glyph_rows(font, key, txt, x, base, px, layer, tracking=0.0, align="left", **cols):
     wd = font.width(txt, px, tracking)
     x0 = {"left": x, "right": x - wd, "center": x - wd / 2}[align]
@@ -245,17 +259,18 @@ def blend(fg_hex, bg_hex, alpha):
     return out
 
 PALETTE = {
-"ground": 	"0A0707",	    # ground top and PAGE
+"ground": 	"2A3566",	    # ground top and PAGE
 "ground_mid":	"4A120A",	# sky stop at y 1100
 "ground_foot":	"140A08", 	# sky stop at y 1580
 "slab":	"C81E18",       	# red slab behind Nov 13
-"panel":	"150E0C",   	# tarmac panel
+"panel":	"221A40",   	# tarmac panel
 "stand": 	"3A2A22",	    # stand outlines
-"apron":	"2A1A16",   	# apron edge
+"apron":	"2A2150",   	# apron edge
 "strip":	"6B5A1A",	    # gold strip
 "plane_us":	"FFB800",   	# amber planes
 "plane_other":	"8E99A5",	# grey planes
-"tile":	"33211B",	        # flip tile background
+"tile":	"5A4C66",	        # flip tile background
+"cap_panel": "1E1A3A",
 "seam":	"0F0B0A",	        # seam across each tile
 "day_text":	"FFD23F",	    # day tile digits
 "hero_text":	"FFB800",	# the "11×" hero
@@ -265,16 +280,12 @@ PALETTE = {
 "bar": "FF8A00"             # card bars, sampled from the sketch
 }
 
-# sky stops: px
-SKY_STOPS = [
-    (0, "0A0707"),
-    (1100, "4A120A"),
-    (1580, "140A08"),
-]
+# glow stops: px
+GLOW_STOPS = ["2A3566","3F4A8C","6A5A9E","8F5F9E","B8668F","D9806A","F0A85C"]
 # targets: 0.25 × 255 + 0.75 × 42 = 95.25, rounds to 95, hex 5F; 0.25 × 244 + 0.75 × 47 = 96, hex 60; 0.25 × 224 + 0.75 × 107 = 136, hex 88; "5F6088"
 assert blend(PALETTE["text"], PALETTE["ground"], 1) == PALETTE["text"]
 assert blend(PALETTE["text"], PALETTE["ground"], 0) == PALETTE["ground"]
-assert blend(PALETTE["text"], PALETTE["ground"], .8) == "C4BCB1"
+assert blend(PALETTE["text"], PALETTE["ground"], .8) == "CBC5C4"
 
 PAGE = PALETTE["ground"]
 
@@ -302,7 +313,7 @@ def contrast(a, b):
 assert contrast("FFFFFF", "000000") == 21, f"contrast is {contrast("FFFFFF", "000000")}, expected 21"
 assert contrast("FFFFFF", "FFFFFF") == 1, f"contrast is {contrast("FFFFFF", "FFFFFF")}, expected 1"
 # targets: cream luminance 0.9134, ground luminance 0.0359, ratio (0.9134 + 0.05) / (0.0359 + 0.05) = 11.2
-assert round(contrast(PALETTE["text"], PALETTE["ground"]), 1) == 16.7, f"text on ground is {contrast(PALETTE['text'], PALETTE['ground']):.2f}, expected 16.7"
+assert round(contrast(PALETTE["text"], PALETTE["ground"]), 1) == 9.7, f"text on ground is {contrast(PALETTE['text'], PALETTE['ground']):.2f}, expected 9.7"
 assert contrast(PALETTE["text2"], PALETTE["ground"]) >=4.5, f"text 2 on ground is {contrast(PALETTE['text2'], PALETTE['ground']):.2f}, needs 4.5"
 assert contrast(PALETTE["text3"], PALETTE["ground"]) >= 4.5, f"text 3 on ground is {contrast(PALETTE['text3'], PALETTE['ground']):.2f}, needs 4.5"
 assert contrast(PALETTE["day_text"], PALETTE["ground"]) >= 4.5, f"day text on ground is {contrast(PALETTE['day_text'], PALETTE['ground']):.2f}, needs 4.5"
@@ -310,8 +321,12 @@ assert contrast(PALETTE["hero_text"], PALETTE["ground"]) >= 4.5, f"hero text on 
 assert contrast(PALETTE["plane_other"], PALETTE["panel"]) >= 3.0, f"plane other on panel is {contrast(PALETTE['plane_other'], PALETTE['panel']):.2f}, needs 3.0"
 assert contrast(PALETTE["plane_us"], PALETTE["slab"]) >= 3.0, f"plane us on slab is {contrast(PALETTE['plane_us'], PALETTE['slab']):.2f}, needs 3.0"
 assert contrast(PALETTE["bar"], PALETTE["panel"]) >= 3.0, f"bar on panel is {contrast(PALETTE['bar'], PALETTE['panel']):.2f}, needs 3.0"
+assert contrast(PALETTE["tile"], PALETTE["apron"]) >= 1.8, f"tile on apron is {contrast(PALETTE["tile"], PALETTE["apron"]):.2f}, needs 1.8"
+assert contrast(PALETTE["day_text"], PALETTE["tile"]) >= 4.5, f"day_text on tile is {contrast(PALETTE["day_text"], PALETTE["tile"]):.2f}, needs 4.5"
+assert contrast(PALETTE["hero_text"], PALETTE["tile"]) >= 4.5, f"hero_text on tile is {contrast(PALETTE["hero_text"], PALETTE["tile"]):.2f}, needs 4.5"
+assert contrast(PALETTE["text3"], PALETTE["cap_panel"]) >= 4.5, f"text3 on cap_panel is {contrast(PALETTE["text3"], PALETTE["cap_panel"]):.2f}, needs 4.5"
 
-UI_BACK = [("panel", PALETTE["panel"]),
+UI_BACK = [("cap_panel", PALETTE["cap_panel"]), ("panel", PALETTE["panel"]),
             ("strip", PALETTE["strip"]), ("slab", PALETTE["slab"]),
             ("apron", PALETTE["apron"]), ("stand", PALETTE["stand"])]
 
@@ -321,40 +336,29 @@ UI_FRONT = [("tile",PALETTE["tile"]), ("seam", PALETTE["seam"]), ("day_text", PA
             ("hero_text", nudge(PALETTE["hero_text"], 1)), ("text", PALETTE["text"]), ("text2", PALETTE["text2"]),
             ("text3", PALETTE["text3"])]
 
-SKY_PX = SKY_STOPS
+GLOW_N, GLOW_POW = 90, 1.5
+GLOW_CX, GLOW_CY, GLOW_RX, GLOW_RY_UP, GLOW_RY_DOWN = 500, 359, 760, 330, 430
 
-def sky_color(y_px):
-    """Color of the sky at y_px: find the two stops around it, blend between them."""
-    assert 0 <= y_px <= H_PX
-    for (y0, c0), (y1, c1) in zip(SKY_PX, SKY_PX[1:]):
-        if y0 <= y_px <= y1:
-            frac = (y_px - y0) / (y1 - y0)
-            return blend(c1, c0, frac)      # blend(fg, bg, alpha): alpha is the share of fg
+def glow_color(t):
+    """Colour at t (0 to 1) along GLOW_STOPS: pick the two stops around t, blend between them."""
+    assert 0 <= t <= 1
+    n = len(GLOW_STOPS) - 1
+    i = min(int(t * n), n - 1)
+    frac = t * n - i
+    return blend(GLOW_STOPS[i + 1], GLOW_STOPS[i], frac)      # blend(fg, bg, alpha): alpha is the share of fg
 
-assert sky_color(0) == "0A0707"
-assert sky_color(1100) == "4A120A"
-assert sky_color(1580) == "140A08"
-assert sky_color(546) == "2A0C08"
-assert sky_color(1560) == "160A08"
+assert glow_color(0) == "2A3566"
+assert glow_color(1) == "F0A85C"
 
-# 26 px bands
-BAND_PX = 26
-N_BANDS = -(-H_PX // BAND_PX)
+GLOW_COLORS = list(dict.fromkeys(glow_color((k / GLOW_N) ** GLOW_POW) for k in range(1, GLOW_N + 1)))
+GLOW_COLORS = [c for c in GLOW_COLORS if c != PALETTE["ground"]]
+SKY_LEVELS = [PALETTE["ground"]] + GLOW_COLORS
 
-assert N_BANDS == 61
-
-BAND_COLORS = [sky_color(k * BAND_PX) for k in range(N_BANDS)]
-
-assert len(BAND_COLORS) == 61, f"expected 61 got {len(BAND_COLORS)}"
-assert BAND_COLORS[21] == "2A0C08" and BAND_COLORS[60] == "160A08"
-
-SKY_LEVELS = list(dict.fromkeys(BAND_COLORS))
 # one level per distinct color, kept in order (dict keys are unique and remember insertion order)
 SKY = [(f"sky_{i}", hex_) for i, hex_ in enumerate(SKY_LEVELS)]
 
 STACK = SKY + UI_BACK + UI_DATA + UI_FRONT
 
-assert len(SKY_LEVELS) == 54, f"sky levels: {len(SKY_LEVELS)}, expected 54"
 
 # 1  no two levels share a hex
 from collections import defaultdict
@@ -367,7 +371,7 @@ assert not clashes, f"levels share a color: {clashes}"
 # 2  lookup, then spot checks against typed numbers
 HEX = dict(STACK)
 assert len(HEX) == len(STACK), f"duplicate level names: {len(STACK) - len(HEX)}"
-assert len(STACK) == 69, f"STACK has {len(STACK)} levels; expected 69"
+assert len(STACK) == 106, f"STACK has {len(STACK)} levels; expected 106"
 
 # 3  draw order: first entry is the back, so it gets the highest z
 Z = {name: len(STACK) - i for i, (name, hex_) in enumerate(STACK)}
@@ -432,7 +436,7 @@ def preview(path, selected=None):
     plt.close(fig)
 
 FLIP_GAP, FLIP_COMMA, HERO_COMMA = 4, 6, 9           # derived from F Layout!D22, D25, D28
-FLIP_R, FLIP_SEAM, FLIP_PX = 4, 2, 0.85              # not in the sheet: corner radius, seam thickness, glyph size as a fraction of tile height
+FLIP_R, FLIP_SEAM, FLIP_PX = 4, 3, 0.85              # not in the sheet: corner radius, seam thickness, glyph size as a fraction of tile height
 assert 3 * FLIP_W + 2 * FLIP_GAP == 98, f"expected 98 got {3 * FLIP_W + 2 * FLIP_GAP}"
 
 def flip(key, txt, x, y, w, h, gap, layer, font, color, comma=0, **cols):
@@ -458,26 +462,32 @@ assert round(min(r["y_px"] for r in rows), 6) == 50, f"expected 50 got {round(mi
 assert len({r["poly_id"] for r in rows}) == 4 + 4 + 4 + 1, "expected 4 tiles, 4 seams, 4 digits, 1 comma"
 rows.clear()
 # 3  LAYERS
-for k in range(N_BANDS):                       # one band per k
-    top = k * BAND_PX                              # k * BAND_PX
-    bottom = min(top + GROUND_H, H_PX)                          # min(top + GROUND_H, H_PX)
-    rect(f"ground:{k}", 0, top, W, bottom, "ground", color=BAND_COLORS[k])
-assert len(rows) == 244, f"expected 244 got {len(rows)}"
-assert len({r["poly_id"] for r in rows}) == 61, f"expected 61 got {len({r["poly_id"] for r in rows})}"
-assert min(r["y_px"] for r in rows) == 0, f"expected 0 got {min(r["y_px"] for r in rows)}"
-assert max(r["y_px"] for r in rows) == 1580, f"expected 1580 got {max(r["y_px"] for r in rows)}"
-assert len({r["color"] for r in rows}) == 54, f"expected 54 got {len({r["color"] for r in rows})}"
-assert rows[0]["color"] == PALETTE["ground"], f"expected {PALETTE["ground"]} got {rows[0]["color"]}"
+rect("ground:base", 0, 0, W, H_PX, "ground", color=PALETTE["ground"])
+drawn = {PALETTE["ground"]}
+for k in range(1, GLOW_N + 1):
+    col = glow_color((k / GLOW_N) ** GLOW_POW)
+    if col in drawn:                        # rounding made a repeat: skip it, one ellipse per colour
+        continue
+    drawn.add(col)
+    s = 1 - (k - 1) / GLOW_N                # outermost ellipse first, shrinking toward the horizon
+    ellipse(f"ground:glow{k}", GLOW_CX, GLOW_CY, GLOW_RX * s, GLOW_RY_UP * s, GLOW_RY_DOWN * s, "ground", color=col)
+SKY_ROWS = len(rows)
+assert len(rows) == 4 + 72 * len(GLOW_COLORS), f"expected {4 + 72 * len(GLOW_COLORS)} got {len(rows)}"
+assert len({r["poly_id"] for r in rows}) == 1 + len(GLOW_COLORS)
+assert min(r["y_px"] for r in rows) == 0
+assert max(r["y_px"] for r in rows) == 1580
+assert len({r["color"] for r in rows}) == len(SKY_LEVELS)
+assert rows[0]["color"] == PALETTE["ground"]
 
 
 rect("panel", PANEL_X, PANEL_Y, PANEL_X + PANEL_W, PANEL_Y + PANEL_H, "tarmac", color=HEX["panel"])
 rect("strip", PANEL_X, STRIP_Y, PANEL_X + PANEL_W, STRIP_Y + STRIP_H, "tarmac", color=HEX["strip"])
 rect("slab", SLAB_X, SLAB_Y, SLAB_X + SLAB_W, SLAB_Y + SLAB_H, "tarmac", color=HEX["slab"])
 rect("apron", PANEL_X, APRON_Y, PANEL_X + PANEL_W, APRON_Y + APRON_H, "tarmac", color=HEX["apron"])
-assert len(rows) == 260, f"expected 260 got {len(rows)}"
+assert len(rows) == SKY_ROWS + 16, f"expected {SKY_ROWS} + 16 got {len(rows)}"
 assert APRON_Y + APRON_H == BAND_Y, f"expected {BAND_Y} got {APRON_Y + APRON_H}"
-assert min(r["x_px"] for r in rows[244:]) == 40, f"expected 40 got {min(r["x_px"] for r in rows[244:])}"
-assert max(r["x_px"] for r in rows[244:]) == 960, f"expected 960 got {max(r["x_px"] for r in rows[244:])}"
+assert min(r["x_px"] for r in rows[SKY_ROWS:]) == 40, f"expected 40 got {min(r["x_px"] for r in rows[SKY_ROWS:])}"
+assert max(r["x_px"] for r in rows[SKY_ROWS:]) == 960, f"expected 960 got {max(r["x_px"] for r in rows[SKY_ROWS:])}"
 
 # right half, nose to tail, local px (0..PLANE_W, 0..PLANE_H)
 HALF = [(16, 0), (19, 4), (19, 13), (32, 22), (32, 25),
@@ -501,7 +511,7 @@ for d in range(4):          # four day columns
             y1 = y0 + STAND_H
             ring(f"stand:{d}:{r}:{c}", x0, y0, x1, y1, STAND_LINE, "stands", color=HEX["stand"])  
 stand_rows = [r for r in rows if r["layer"] == "stands"]
-assert len(rows) == 2820, f"expected 2820 got {len(rows)}"
+assert len(rows) == 2820 - 244 + SKY_ROWS, f"expected 2820 - 244 + {SKY_ROWS} got {len(rows)}"
 assert len({r["poly_id"] for r in rows if r["layer"] == "stands"}) == 640, f"expected 640 got {len({r["poly_id"] for r in rows if r["layer"] == "stands"})}"
 assert min(r["x_px"] for r in stand_rows) == 62, f"expected 62 got {min(r["x_px"] for r in stand_rows)}"
 assert max(r["x_px"] for r in stand_rows) == 938, f"expected 938 got {max(r["x_px"] for r in stand_rows)}"
@@ -521,7 +531,7 @@ for d in range(4):
              [y0 + py for px, py in PLANE_PTS],
              "planes", color=HEX[f"plane_{key}"])
 plane_rows = [r for r in rows if r["layer"] == "planes"]
-assert len(rows) == 3936, f"expected 3936 got {len(rows)}"
+assert len(rows) == 3936 - 244 + SKY_ROWS, f"expected 3936 - 244 {SKY_ROWS} got {len(rows)}"
 assert len({r["poly_id"] for r in plane_rows}) == 62, f"expected 62 got {len({r['poly_id'] for r in plane_rows})}"
 amber = {r["poly_id"] for r in plane_rows if r["color"] == HEX["plane_amber"]}
 grey  = {r["poly_id"] for r in plane_rows if r["color"] == HEX["plane_grey"]}
@@ -546,8 +556,8 @@ assert {r["place"] for r in ring_rows} == set(DAYS.index), "one ring per day"
 assert {r["when"] for r in ring_rows} == {"selected"}, "rings show only on selection"
 cell_rows = [r for r in rows if r["layer"] == "day" and r["poly_id"].startswith("cell:")]
 
-assert len(rows) == 3936 + 20 + 16 + 4 * 16, f"expected 4036 got {len(rows)}"
-BASE_ROWS = len(rows)          # 4036, after the band, cells and rings
+assert len(rows) == 3936 - 244 + SKY_ROWS + 20 + 16 + 4 * 16, f"expected 3936 - 244 + {SKY_ROWS} + 20 + 16 + 4 * 16 got {len(rows)}"
+BASE_ROWS = len(rows)          # 10,128 (4,036 − 244 + 6,412)
 assert len(cell_rows) == 4 * 4, f"expected 16 got {len(cell_rows)}"
 assert min(r["x_px"] for r in cell_rows) == COL_X[0], f"expected {COL_X[0]} got {min(r["x_px"] for r in cell_rows)}"
 assert max(r["x_px"] for r in cell_rows) == COL_X[3] + CELL_W, f"expected {COL_X[3] + CELL_W} got {max(r["x_px"] for r in cell_rows)}"
@@ -742,6 +752,8 @@ check(cred, "credit", expect_shapes(CREDIT1) + expect_shapes(CREDIT2), 1788,
 assert set(cred["color"]) == {HEX["text2"], HEX["text"]}
 
 CAPTION = f"{int(DAYS['cancels_all'].iloc[2]):,} flights cancelled on November 13. {round(HEAD['us_share_nov13'] * 100)}% were US based."
+cw = round(NAME_FONT.width(CAPTION, 22))
+rrect("capbox", TITLE_X - 12, CAPTION_BASE - 24, TITLE_X + cw + 12, CAPTION_BASE + 12, 6, "ground", color=HEX["cap_panel"])
 n_before = len(rows)
 glyph_rows(NAME_FONT, "caption", CAPTION, TITLE_X, CAPTION_BASE, 22, "text", color=HEX["text3"])
 cap = pd.DataFrame(rows[n_before:])
@@ -871,7 +883,7 @@ print(f"5b pass: {len(back):,} rows written to {CSV_PATH.name}")
 
 # 5c. palette and color map, one entry per color in the CSV
 colors = sorted(out["color"].unique())
-assert len(colors) == len(STACK) == 69, f"{len(colors)} colours in the CSV; STACK has {len(STACK)}"
+assert len(colors) == len(STACK) == 106, f"{len(colors)} colours in the CSV; STACK has {len(STACK)}"
 assert set(colors) == set(z_table["color"])
 assert all(c == c.upper() and len(c) == 6 for c in colors)
 
