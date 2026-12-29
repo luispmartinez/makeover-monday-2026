@@ -4,6 +4,7 @@ Weekly Tableau Public dashboards built with a Python pipeline: Python decides, T
 
 | Week | Topic | Dashboard |
 |------|-------|-----------|
+| 52 | [Measles](https://github.com/luispmartinez/makeover-monday-2026/tree/main/wk52-measles) | [link](https://public.tableau.com/app/profile/luis.pablo6724/viz/MeaslesintheUnitedStatesBeforeandAftertheVaccine/Measles) |
 | 51 | [The 12 Days of Christmas](https://github.com/luispmartinez/makeover-monday-2026/tree/main/wk51-12-Days) | [link](https://public.tableau.com/app/profile/luis.pablo6724/viz/The12DaysofChristmasWhattheSongCosts/12DaysofChristmas) |
 | 50 | [New Year's Resolutions](https://github.com/luispmartinez/makeover-monday-2026/tree/main/wk50-new-year-resolutions) | [link](https://public.tableau.com/app/profile/luis.pablo6724/viz/NewYearsResolutions56cameintwodays/Resolutions) |
 | 49 | [Airline Cancellations](https://github.com/luispmartinez/makeover-monday-2026/tree/main/wk49-airline-delays) | [link](https://public.tableau.com/app/profile/luis.pablo6724/viz/AirlinesCancelled_17972686264260/AirlinesCanceled) |
